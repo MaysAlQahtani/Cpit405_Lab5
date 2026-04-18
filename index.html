@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NBA Player Stats Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f9f9f9;
+            cursor: pointer; 
+        }
+
+        body.dark-mode {
+            background-color: #333;
+            color: white;
+        }
+
+        body.dark-mode table {
+            background-color: #444;
+            color: white;
+        }
+
+        body.dark-mode th {
+            background-color: #555;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <h1>NBA Player Stats Dashboard</h1>
+        <button id="dark-mode-btn">Toggle Dark Mode</button>
+    </div>
+
+    <div class="controls">
+        <input type="text" id="search-input" placeholder="Search players...">
+        <select id="team-filter">
+            <option value="All">All</option>
+            <option value="PHI">PHI</option>
+            <option value="NYK">NYK</option>
+            <option value="OKC">OKC</option>
+            <option value="CLE">CLE</option>
+        </select>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th onclick="sortTable('name')">Name</th>
+                <th onclick="sortTable('team')">Team</th>
+                <th onclick="sortTable('points')">Points</th>
+                <th onclick="sortTable('rebounds')">Rebounds</th>
+                <th onclick="sortTable('assists')">Assists</th>
+            </tr>
+        </thead>
+        <tbody id="player-body">
+            </tbody>
+    </table>
+
+    <script>
+        const players = [
+            { name: "Joel Embiid", team: "PHI", points: 33, rebounds: 10.8, assists: 5.7 },
+            { name: "Jalen Brunson", team: "NYK", points: 32.4, rebounds: 3.3, assists: 7.5 },
+            { name: "Shai Gilgeous-Alexander", team: "OKC", points: 30.2, rebounds: 7.2, assists: 6.4 },
+            { name: "Tyrese Maxey", team: "PHI", points: 29.8, rebounds: 5.2, assists: 6.8 },
+            { name: "Donovan Mitchell", team: "CLE", points: 29.6, rebounds: 5.4, assists: 4.7 }
+        ];
+
+        const tableBody = document.getElementById('player-body');
+        const searchInput = document.getElementById('search-input');
+        const teamFilter = document.getElementById('team-filter');
+        const darkModeBtn = document.getElementById('dark-mode-btn');
+
+        function displayPlayers(data) {
+            tableBody.innerHTML = ""; 
+            
+            data.forEach(player => {
+                const row = `<tr>
+                    <td>${player.name}</td>
+                    <td>${player.team}</td>
+                    <td>${player.points}</td>
+                    <td>${player.rebounds}</td>
+                    <td>${player.assists}</td>
+                </tr>`;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        function filterData() {
+            const searchText = searchInput.value.toLowerCase();
+            const selectedTeam = teamFilter.value;
+
+            const filtered = players.filter(p => {
+                const matchesSearch = p.name.toLowerCase().includes(searchText);
+                const matchesTeam = selectedTeam === "All" || p.team === selectedTeam;
+                return matchesSearch && matchesTeam;
+            });
+
+            displayPlayers(filtered);
+        }
+
+        searchInput.addEventListener('input', filterData);
+        teamFilter.addEventListener('change', filterData);
+
+        darkModeBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+        });
+
+        function sortTable(column) {
+            players.sort((a, b) => {
+                if (a[column] < b[column]) return -1;
+                if (a[column] > b[column]) return 1;
+                return 0;
+            });
+            filterData(); 
+        }
+
+        displayPlayers(players);
+
+    </script>
+</body>
+</html>
